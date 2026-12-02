@@ -58,7 +58,8 @@ Create the Supabase project and run the following from this application director
 npx supabase login
 read -r -p 'Supabase project ref: ' project_ref
 npx supabase link --project-ref "$project_ref"
-npx supabase db push
+npx supabase db push --remote --dry-run
+npx supabase db push --remote
 ```
 
 In Supabase Auth URL Configuration, set **Site URL** to the production origin and allow `https://YOUR_DOMAIN/auth/callback` and `https://YOUR_DOMAIN/auth/confirm`. Keep the localhost equivalents only where local testing is intended. Under Auth Email Templates, replace the **Confirm signup** body with the contents of `supabase/templates-confirmation.html`. Configure an SMTP sender for production confirmation emails. For Google OAuth, enable the provider in Supabase and register the Supabase Auth callback URL shown on that provider's settings page in Google Cloud.
@@ -78,9 +79,9 @@ Link or create the Vercel project. Add each value at the prompt. The service-rol
 ```bash
 npx vercel login
 npx vercel link
-npx vercel env add NEXT_PUBLIC_SUPABASE_URL production
-npx vercel env add NEXT_PUBLIC_SUPABASE_ANON_KEY production
-npx vercel env add SITE_URL production
+npx vercel env add NEXT_PUBLIC_SUPABASE_URL --environment production
+npx vercel env add NEXT_PUBLIC_SUPABASE_ANON_KEY --environment production
+npx vercel env add SITE_URL --environment production
 npx vercel git connect
 npx vercel --prod
 ```

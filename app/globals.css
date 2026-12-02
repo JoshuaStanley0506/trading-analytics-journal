@@ -37,7 +37,7 @@ button:disabled { opacity: .55; }
 .account strong, .account small { display: block; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
 .account strong { font-size: .88rem; }
 .account small { color: var(--muted); font-size: .77rem; }
-.main { width: min(100%, 1580px); margin: 0 auto; padding: 36px clamp(16px, 3vw, 46px) 48px; }
+.main { width: min(100%, 1580px); min-width: 0; margin: 0 auto; padding: 36px clamp(16px, 3vw, 46px) 48px; }
 .page-head { display: flex; justify-content: space-between; align-items: flex-end; gap: 16px; flex-wrap: wrap; margin-bottom: 27px; }
 .context { display: flex; align-items: center; gap: 7px; color: var(--green); font-size: .88rem; margin-bottom: 9px; }
 .page-head h1 + p { margin-top: 7px; }
@@ -141,7 +141,7 @@ td:first-child small { color: var(--muted); display: block; }
   .metrics { grid-template-columns: repeat(3, minmax(0, 1fr)); }
 }
 @media (max-width: 950px) {
-  .workspace { grid-template-columns: 1fr; }
+  .workspace { grid-template-columns: minmax(0, 1fr); }
   .sidebar { position: static; height: auto; display: flex; flex-direction: row; align-items: center; gap: 16px; padding: 11px 16px; border-right: 0; border-bottom: 1px solid var(--border); }
   .sidebar nav { display: flex; gap: 1px; }
   .sidebar-account { padding: 0; border: 0; margin: 0 0 0 auto; }
