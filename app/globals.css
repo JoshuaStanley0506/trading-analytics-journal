@@ -144,7 +144,7 @@ td:first-child small { color: var(--muted); display: block; }
   .workspace { grid-template-columns: minmax(0, 1fr); }
   .sidebar { position: static; height: auto; display: flex; flex-direction: row; align-items: center; gap: 16px; padding: 11px 16px; border-right: 0; border-bottom: 1px solid var(--border); }
   .sidebar nav { display: flex; gap: 1px; }
-  .sidebar-account { padding: 0; border: 0; margin: 0 0 0 auto; }
+  .sidebar-account { min-width: 0; padding: 0; border: 0; margin: 0 0 0 auto; }
   .account > span:last-child { max-width: 110px; }
 }
 @media (max-width: 675px) {

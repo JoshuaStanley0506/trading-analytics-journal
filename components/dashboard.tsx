@@ -131,7 +131,7 @@ export function Dashboard({ trades, data, filters, strategies, displayName, emai
         </form>
         {visibleTrades.length ? <>
           <div className="table-scroll" tabIndex={0} role="region" aria-label="Closed trades">
-            <table><thead><tr><th>Ticker</th><th>Side</th><th>Exit date</th><th>Strategy</th><th className="numeric">Net P&amp;L</th><th><span className="sr-only">Actions</span></th></tr></thead>
+            <table><thead><tr><th>Ticker</th><th>Side</th><th>Exit date</th><th>Strategy</th><th className="numeric">Net P&amp;L</th><th scope="col" aria-label="Actions" /></tr></thead>
               <tbody>{visibleTrades.map((trade) => {
                 const pnl = tradePnl(trade).toFixed(2);
                 return <tr key={trade.id}>
