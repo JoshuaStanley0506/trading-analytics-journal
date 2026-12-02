@@ -1,0 +1,3 @@
+symbol,asset_class,side,entry_price,exit_price,quantity,multiplier,fees,stop_price,entry_date,exit_date,strategy_tags,notes,currency
+SPY,ETF,Long,520.10,524.25,10,1,1.85,517.50,2026-11-20,2026-11-21,Breakout|Swing,Example closed trade,USD
+AAPL,Stock,Short,230.50,227.85,20,1,2.00,234,2026-11-20,2026-11-24,Pullback,Example short trade,USD
