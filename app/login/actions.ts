@@ -23,7 +23,10 @@ export async function authenticate(previous: string, form: FormData): Promise<st
   const parsed = credentials.safeParse({ email: form.get("email"), password: form.get("password") });
   if (!parsed.success) return "Enter a valid email and a password of 8 to 72 characters.";
   if (mode === "register") {
-    const { data, error } = await db.auth.signUp(parsed.data);
+    const { data, error } = await db.auth.signUp({
+      ...parsed.data,
+      options: { emailRedirectTo: `${authOrigin()}/auth/confirm` },
+    });
     if (error) return error.code === "weak_password" ? "Choose a stronger password." : "Registration failed. Try again.";
     if (!data.session) return "Check your email for the confirmation link.";
   } else {

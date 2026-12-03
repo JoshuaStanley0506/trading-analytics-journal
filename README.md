@@ -62,7 +62,7 @@ npx supabase db push --remote --dry-run
 npx supabase db push --remote
 ```
 
-In Supabase Auth URL Configuration, set **Site URL** to the production origin and allow `https://YOUR_DOMAIN/auth/callback` and `https://YOUR_DOMAIN/auth/confirm`. Keep the localhost equivalents only where local testing is intended. Under Auth Email Templates, replace the **Confirm signup** body with the contents of `supabase/templates-confirmation.html`. Configure an SMTP sender for production confirmation emails. For Google OAuth, enable the provider in Supabase and register the Supabase Auth callback URL shown on that provider's settings page in Google Cloud.
+In Supabase Auth URL Configuration, set **Site URL** to the production origin and allow `https://YOUR_DOMAIN/auth/callback` and `https://YOUR_DOMAIN/auth/confirm`. Keep the localhost equivalents only where local testing is intended. TradeLedger supports the default confirmation link and the optional template in `supabase/templates-confirmation.html`. Configure a custom SMTP sender to deliver confirmation emails to people outside the Supabase team. For Google OAuth, enable the provider in Supabase and register the Supabase Auth callback URL shown on that provider's settings page in Google Cloud.
 
 Create a private GitHub repository and push this directory as the repo root.
 
