@@ -67,3 +67,29 @@ test("parses common closed-trade headers and keeps repeated identical executions
   assert.equal(first.source_key, parseTradeCsv(`${header}\n${valid.replace(",100,", ",100.000,")}`)[0].source_key);
   assert.throws(() => parseTradeCsv(`${header}\n${valid.replace("USD", "EUR")}`), /USD/);
 });
+
+const importHeader = "Ticker,Direction,Open Price,Close Price,Qty,Open Date,Close Date,Notes";
+const importRow = "SPY,Buy,100,101,2,2026-11-01,2026-11-02,";
+
+test("imports common CSV file encodings without changing notes or duplicate keys", () => {
+  const row = `${importHeader}\r\n${importRow}Café €`;
+  const utf16 = Buffer.from(row, "utf16le");
+  const windows = Buffer.concat([Buffer.from(row.slice(0, -1), "latin1"), Buffer.from([0x80])]);
+  const versions = [
+    Buffer.from(row),
+    Buffer.from(`\uFEFF${row}`),
+    Buffer.concat([Buffer.from([0xff, 0xfe]), utf16]),
+    Buffer.concat([Buffer.from([0xfe, 0xff]), Buffer.from(utf16).swap16()]),
+    windows,
+  ];
+  const [expected] = parseTradeCsv(row);
+  for (const version of versions) assert.deepEqual(parseTradeCsv(version), [expected]);
+  assert.throws(() => parseTradeCsv(Buffer.from([0xff, 0xfe, 0x00])), /Invalid CSV/);
+  assert.throws(() => parseTradeCsv(Buffer.from(`${row}\u0000`)), /Invalid CSV/);
+});
+
+test("accepts exactly 500 trades plus a header and rejects 501 trades", () => {
+  const file = [importHeader, ...Array(500).fill(importRow)].join("\n");
+  assert.equal(parseTradeCsv(Buffer.from(`${file}\n\n`)).length, 500);
+  assert.throws(() => parseTradeCsv(Buffer.from(`${file}\n${importRow}`)), /up to 500 trades/);
+});

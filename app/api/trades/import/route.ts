@@ -1,9 +1,10 @@
-import { ApiError, readText, withUser } from "@/lib/api";
-import { csvLimit, parseTradeCsv } from "@/lib/csv";
+import { ApiError, readBytes, withUser } from "@/lib/api";
+import { parseTradeCsv } from "@/lib/csv";
+import { csvMaxBytes } from "@/lib/csv-limits";
 
 export function POST(request: Request) {
   return withUser(request, async (db, user) => {
-    const csv = await readText(request, csvLimit);
+    const csv = await readBytes(request, csvMaxBytes);
     let trades: ReturnType<typeof parseTradeCsv>;
     try { trades = parseTradeCsv(csv); }
     catch (error) { throw new ApiError(400, error instanceof Error ? error.message : "Invalid CSV."); }

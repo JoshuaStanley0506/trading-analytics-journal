@@ -5,6 +5,7 @@ import { useState, useTransition, type FormEvent } from "react";
 import { Activity, ArrowDown, BookOpen, CalendarDays, ChevronLeft, ChevronRight, CircleDollarSign, Download, Layers3, LayoutDashboard, LogOut, Plus, Scale, Target, Upload, UserRound } from "lucide-react";
 import type { Analytics } from "@/lib/analytics";
 import { tradePnl } from "@/lib/analytics";
+import { csvMaxBytes, csvMaxTrades } from "@/lib/csv-limits";
 import { signedUsd, tone, usd } from "@/lib/display";
 import type { Trade, TradeFilters, TradeInput } from "@/lib/trade";
 import { signOut } from "@/app/login/actions";
@@ -172,14 +173,17 @@ export function Dashboard({ trades, data, filters, strategies, displayName, emai
       {modal.kind === "import" && <form className="form-stack" onSubmit={(event) => {
         event.preventDefault();
         const file = new FormData(event.currentTarget).get("csv");
-        if (!(file instanceof File) || !file.size) { setError("Choose a CSV file."); return; }
-        if (file.size > 512 * 1024) { setError("Choose a file up to 512 KB."); return; }
+        if (!(file instanceof File) || !file.size || !file.name.toLowerCase().endsWith(".csv")) {
+          setError("Choose a .csv file.");
+          return;
+        }
+        if (file.size > csvMaxBytes) { setError(`Choose a file up to ${csvMaxBytes / 1024} KB.`); return; }
         void mutate("/api/trades/import", { method: "POST", headers: { "Content-Type": "text/csv" }, body: file }, async (response) => {
           const { imported, skipped }: { imported: number; skipped: number } = await response.json();
           return `Imported ${imported} trades. Skipped ${skipped} previously imported rows.`;
         });
       }}>
-        <p className="muted">Use a UTF-8 CSV with one row per closed trade and USD values. Import up to 1,000 trades and 512 KB per file.</p>
+        <p className="muted">Upload a .csv file with one row per closed trade and USD values. Each file can contain up to {csvMaxTrades} trades and be up to {csvMaxBytes / 1024} KB.</p>
         <a className="text-button download" href="/trades-template.csv" download><Download size={17} /> Download CSV template</a>
         <label>CSV file<input type="file" name="csv" accept=".csv,text/csv" required /></label>
         <div className="dialog-actions"><button className="button primary" disabled={pending}>{pending ? "Importing…" : "Import trades"}</button></div>

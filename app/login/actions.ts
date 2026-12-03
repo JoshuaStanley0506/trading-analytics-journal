@@ -14,7 +14,10 @@ export async function authenticate(previous: string, form: FormData): Promise<st
   if (mode === "google") {
     const { data, error } = await db.auth.signInWithOAuth({
       provider: "google",
-      options: { redirectTo: `${authOrigin()}/auth/callback` },
+      options: {
+        redirectTo: `${authOrigin()}/auth/callback`,
+        queryParams: { prompt: "consent" },
+      },
     });
     if (error || !data.url) return "Google sign-in is unavailable. Try email or try again later.";
     redirect(data.url);

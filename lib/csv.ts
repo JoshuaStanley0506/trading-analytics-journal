@@ -1,10 +1,9 @@
 import { createHash } from "node:crypto";
 import Decimal from "decimal.js";
 import { parse } from "csv-parse/sync";
+import { csvMaxTrades } from "./csv-limits";
 import { tradeSchema } from "./trade";
 
-export const csvLimit = 512 * 1024;
-const maxRows = 1000;
 const aliases = {
   symbol: ["symbol", "ticker", "instrument", "underlying", "contract"],
   asset_class: ["assetclass", "assetcategory", "securitytype", "product"],
@@ -44,15 +43,28 @@ function number(value: string, absolute = false) {
   return normalized;
 }
 
-export function parseTradeCsv(input: string) {
+function decodeCsv(bytes: Uint8Array) {
+  const [first, second, third] = bytes.subarray(0, 3);
+  if (first === 0xff && second === 0xfe) return new TextDecoder("utf-16le", { fatal: true }).decode(bytes);
+  if (first === 0xfe && second === 0xff) return new TextDecoder("utf-16be", { fatal: true }).decode(bytes);
+
+  const utf8 = new TextDecoder("utf-8", { fatal: true });
+  if (first === 0xef && second === 0xbb && third === 0xbf) return utf8.decode(bytes);
+  try { return utf8.decode(bytes); }
+  catch { return new TextDecoder("windows-1252").decode(bytes); }
+}
+
+export function parseTradeCsv(input: string | Uint8Array) {
   let rows: string[][];
   try {
-    rows = parse(input, { bom: true, skip_empty_lines: true, trim: true, max_record_size: 16000 });
+    const csv = typeof input === "string" ? input : decodeCsv(input);
+    if (csv.includes("\u0000")) throw new Error("Unexpected null character");
+    rows = parse(csv, { bom: true, skip_empty_lines: true, trim: true, max_record_size: 16000 });
   } catch {
-    throw new Error("Invalid CSV. Check quotes and confirm every row has the same number of columns.");
+    throw new Error("Invalid CSV. Save as a comma-delimited .csv file and check that every row has the same number of columns.");
   }
   if (!rows.length || rows.length === 1) throw new Error("The CSV needs a header and at least one trade.");
-  if (rows.length - 1 > maxRows) throw new Error(`Import up to ${maxRows} trades per file.`);
+  if (rows.length - 1 > csvMaxTrades) throw new Error(`Import up to ${csvMaxTrades} trades per file.`);
   const header = rows[0].map((head) => head.toLowerCase().replace(/[^a-z0-9]/g, ""));
   const indexes = Object.fromEntries(Object.entries(aliases).map(([key, values]) => {
     const matches = header.flatMap((name, index) => values.includes(name) ? [index] : []);

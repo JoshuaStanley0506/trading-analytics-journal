@@ -29,31 +29,27 @@ export async function withUser(request: Request, run: (db: Client, user: string)
   }
 }
 
-export async function readText(request: Request, limit: number) {
+export async function readBytes(request: Request, limit: number) {
   const reader = request.body?.getReader();
   if (!reader) throw new ApiError(400, "A request body is required.");
-  const decoder = new TextDecoder("utf-8", { fatal: true });
+  const chunks: Uint8Array[] = [];
   let size = 0;
-  let content = "";
   try {
     for (;;) {
       const chunk = await reader.read();
-      if (chunk.done) return content + decoder.decode();
+      if (chunk.done) return Buffer.concat(chunks, size);
       size += chunk.value.byteLength;
       if (size > limit) {
         await reader.cancel();
         throw new ApiError(413, `Upload exceeds ${Math.round(limit / 1024)} KB.`);
       }
-      content += decoder.decode(chunk.value, { stream: true });
+      chunks.push(chunk.value);
     }
-  } catch (error) {
-    if (error instanceof TypeError) throw new ApiError(400, "Use UTF-8 encoding.");
-    throw error;
   } finally { reader.releaseLock(); }
 }
 
 export async function readJson(request: Request): Promise<unknown> {
-  const text = await readText(request, 24 * 1024);
-  try { return JSON.parse(text); }
+  const body = await readBytes(request, 24 * 1024);
+  try { return JSON.parse(new TextDecoder("utf-8", { fatal: true }).decode(body)); }
   catch { throw new ApiError(400, "Invalid JSON."); }
 }
